@@ -1,0 +1,45 @@
+nav.navbar
+
+  div.nav-left
+
+    a.logo(href="/")
+      | Pastel Boutique
+
+
+    a.nav-link(href="/")
+      | Home
+
+
+    a.nav-link(href="/products")
+      | Shop
+
+
+    a.nav-link(href="/contact")
+      | Contact
+
+
+
+  div.nav-right
+
+    if user
+
+      a.nav-link(href="/account")
+        = user.name
+
+
+      a.nav-link(href="/logout")
+        | Logout
+
+
+    else
+
+      a.nav-link(href="/login")
+        | Login
+
+
+      a.nav-link(href="/register")
+        | Register
+
+
+    a.nav-link(href="/cart")
+      | Cart

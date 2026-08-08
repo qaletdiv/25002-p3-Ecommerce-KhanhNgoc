@@ -1,0 +1,131 @@
+extends ../layouts/main
+
+block content
+
+  h1 Shop Products
+
+  .filter-bar
+    form(action="/products" method="GET")
+
+      select(name="category_id")
+        option(
+          value=""
+          selected=filters.category_id === ""
+        ) All Categories
+
+        each category in categories
+          option(
+            value=category.id
+            selected=String(filters.category_id) === String(category.id)
+          )= category.name
+
+      select(name="price")
+        option(
+          value=""
+          selected=filters.price === ""
+        ) All Prices
+
+        option(
+          value="under30"
+          selected=filters.price === "under30"
+        ) Under $30
+
+        option(
+          value="30to50"
+          selected=filters.price === "30to50"
+        ) $30 - $50
+
+        option(
+          value="50to100"
+          selected=filters.price === "50to100"
+        ) $50 - $100
+
+        option(
+          value="over100"
+          selected=filters.price === "over100"
+        ) Over $100
+
+      select(name="sort")
+        option(
+          value=""
+          selected=filters.sort === ""
+        ) Sort By...
+
+        option(
+          value="price_asc"
+          selected=filters.sort === "price_asc"
+        ) Price: Low to High
+
+        option(
+          value="price_desc"
+          selected=filters.sort === "price_desc"
+        ) Price: High to Low
+
+        option(
+          value="name"
+          selected=filters.sort === "name"
+        ) Name: A-Z
+
+      button.btn(type="submit") Apply
+
+  if total > 0
+    p.product-count
+      | Showing #{((page - 1) * limit) + 1} -
+      | #{Math.min(page * limit, total)}
+      | of #{total} products
+
+  .product-grid
+
+    if !products || products.length === 0
+      p No products found.
+
+    else
+      each product in products
+
+        .product-card
+
+          if product.images && product.images.length > 0
+            img(
+              src=product.images[0].image_url
+              alt=product.name
+            )
+          else
+            img(
+              src="/images/no-image.png"
+              alt="No image"
+            )
+
+          h3
+            a(href=`/products/${product.id}`)= product.name
+
+          p.price
+            | $
+            = product.price
+
+          a.btn(href=`/products/${product.id}`) View
+
+  if totalPages > 1
+    .pagination
+
+      if page > 1
+        a.pagination-arrow(
+          href=`/products?page=${page - 1}&category_id=${filters.category_id}&price=${filters.price}&sort=${filters.sort}`
+        ) ←
+      else
+        span.pagination-arrow.disabled ←
+
+      each pageNumber in pageNumbers
+
+        if pageNumber === page
+          span.pagination-number.active= pageNumber
+        else
+          a.pagination-number(
+            href=`/products?page=${pageNumber}&category_id=${filters.category_id}&price=${filters.price}&sort=${filters.sort}`
+          )= pageNumber
+
+      if page < totalPages
+        a.pagination-arrow(
+          href=`/products?page=${page + 1}&category_id=${filters.category_id}&price=${filters.price}&sort=${filters.sort}`
+        ) →
+      else
+        span.pagination-arrow.disabled →

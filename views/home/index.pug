@@ -1,0 +1,58 @@
+extends ../layouts/main
+
+block content
+
+  section.hero
+    h1 Welcome to Pastel Boutique
+    p Discover your favorite styles in soft pastel tones 🌸
+
+  .search-bar
+    form(action="/" method="GET")
+      input(
+        type="text"
+        name="search"
+        value=search || ""
+        placeholder="Search products..."
+      )
+
+      button.btn(type="submit")
+        | Search
+
+  .product-grid
+
+    if !products || products.length === 0
+
+      if search
+        p No products found for "#{search}".
+      else
+        p No featured products found.
+
+    else
+
+      each product in products
+
+        .product-card
+
+          if product.images && product.images.length > 0
+            img(
+              src=product.images[0].image_url
+              alt=product.name
+            )
+          else
+            img(
+              src="/images/no-image.jpg"
+              alt="No image available"
+            )
+
+          h3
+            a(href=`/products/${product.id}`)
+              = product.name
+
+          p.price
+            | $
+            = product.price
+
+          a.btn(
+            href=`/products/${product.id}`
+          )
+            | View
