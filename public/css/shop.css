@@ -1,133 +1,78 @@
-.filters {
-  display: flex;
-
-  justify-content: flex-start;
-
-  align-items: center;
-
-  gap: 12px;
-
-  padding: 20px 30px;
-
-  background-color: #ffecec;
-
-  border-bottom: 1px solid #ffd6d6;
-
-  flex-wrap: wrap;
-}
-
-.filters select {
+.filter-bar select {
   padding: 10px 14px;
-
   border-radius: 12px;
-
   border: 1px solid #fcbaba;
-
   background-color: #fff8f8;
-
   color: #444;
-
   font-weight: 500;
-
   font-family: "Poppins", sans-serif;
-
   transition: all 0.2s ease-in-out;
-
   min-width: 120px;
 }
 
-.filters select:hover {
+.filter-bar select:hover {
   background-color: #ffe2e2;
-
   border-color: #ffb3b3;
 }
-
 .product-grid {
   margin-top: 20px;
-
   padding: 30px;
-
   display: grid;
-
   grid-template-columns: repeat(3, minmax(240px, 1fr));
-
   gap: 24px;
 }
 
 .pagination {
   text-align: center;
-
   padding: 20px;
-
   display: flex;
-
   justify-content: center;
-
+  align-items: center;
   flex-wrap: wrap;
-
   gap: 10px;
 }
 
-.pagination button {
-  background-color: #fcbaba;
+.pagination-arrow,
+.pagination-number {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
 
-  border: none;
+  min-width: 40px;
+  height: 40px;
 
-  padding: 8px 14px;
+  padding: 0 12px;
 
+  border: 1px solid #fcbaba;
   border-radius: 20px;
 
-  cursor: pointer;
+  background-color: #fff8f8;
+  color: #444;
 
-  color: white;
+  text-decoration: none;
 
   font-weight: 500;
+  font-family: "Poppins", sans-serif;
 
   transition: all 0.2s ease-in-out;
 }
 
-.pagination button:hover {
+.pagination-arrow:hover,
+.pagination-number:hover {
   background-color: #ff9ca6;
-
+  color: white;
   transform: scale(1.05);
 }
 
-.pagination span {
-  color: #444;
-
-  font-weight: 500;
+.pagination-number.active {
+  background-color: #fcbaba;
+  color: white;
 }
 
-@media screen and (max-width: 800px) {
-  .filters {
-    flex-direction: column;
-
-    align-items: flex-start;
-  }
-
-  .product-grid {
-    grid-template-columns: repeat(2, 1fr);
-
-    padding: 20px;
-  }
-}
-
-@media screen and (max-width: 600px) {
-  .filters select {
-    width: 100%;
-  }
-
-  .product-grid {
-    grid-template-columns: 1fr;
-
-    padding: 15px;
-  }
-
-  .pagination {
-    flex-direction: column;
-  }
-
-  .pagination button {
-    width: 100%;
-  }
+.pagination-arrow.disabled {
+  background-color: #f5f5f5;
+  color: #aaa;
+  border-color: #ddd;
+  cursor: default;
+  pointer-events: none;
 }
