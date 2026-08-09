@@ -57,3 +57,46 @@
     justify-content: center;
   }
 }
+
+.cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.cart-link:hover {
+  color: #ff6b81;
+  transform: translateY(-1px);
+}
+
+#cart-count {
+  min-width: 20px;
+  height: 20px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 6px;
+
+  background-color: #ff6b81;
+  color: white;
+
+  border-radius: 50px;
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+
+  box-sizing: border-box;
+
+  transition: all 0.2s ease;
+}
+
+.cart-link:hover #cart-count {
+  background-color: #ff4f6d;
+  transform: scale(1.08);
+}

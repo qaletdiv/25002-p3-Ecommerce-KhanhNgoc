@@ -1,10 +1,19 @@
 extends ../layouts/main
 
+block styles
+  link(
+    rel="stylesheet"
+    href="/css/shop.css"
+  )
 
+block scripts
+  script(src="/js/cart.js")
 
 block content
+
   .product-detail
 
+    // Hinh anh san pham
     .product-images
 
       if product.images && product.images.length > 0
@@ -23,6 +32,8 @@ block content
           alt="No image"
         )
 
+
+    // Thong tin san pham
     .product-info
 
       h1
@@ -38,17 +49,67 @@ block content
         | $
         = product.price
 
+
+      // Ton kho va them vao gio hang
       if product.stock > 0
 
         p.stock
           | In Stock:
           = product.stock
 
+
+        form#cart-form.cart-form(
+          action="/cart/add"
+          method="POST"
+        )
+
+          input(
+            type="hidden"
+            name="product_id"
+            value=product.id
+          )
+
+
+          .quantity-control
+
+            label(for="quantity")
+              | Quantity
+
+            .quantity-buttons
+
+              button#quantity-minus(
+                type="button"
+              )
+                | -
+
+              input#quantity(
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                max=product.stock
+                required
+              )
+
+              button#quantity-plus(
+                type="button"
+              )
+                | +
+
+
+          button.btn-add-cart(
+            type="submit"
+          )
+            | Add to Cart
+
+
       else
 
         p.stock.out-of-stock
           | Out of Stock
 
+
+      // Mo ta san pham
       if product.description
 
         .product-description
@@ -58,6 +119,8 @@ block content
           p
             = product.description
 
+
+    // Thong so san pham
     .product-specifications
 
       h2 Product Specifications
@@ -82,44 +145,49 @@ block content
 
         p No specifications available.
 
-    if relatedProducts && relatedProducts.length > 0
 
-      .related-products
+  // San pham lien quan
+  if relatedProducts && relatedProducts.length > 0
 
-        h2 Related Products
+    .related-products
 
-        .product-grid
+      h2 Related Products
 
-          each relatedProduct in relatedProducts
+      .product-grid
 
-            .product-card
+        each relatedProduct in relatedProducts
 
-              if relatedProduct.images && relatedProduct.images.length > 0
+          .product-card
 
-                img(
-                  src=relatedProduct.images[0].image_url
-                  alt=relatedProduct.name
-                )
+            if relatedProduct.images && relatedProduct.images.length > 0
 
-              else
+              img(
+                src=relatedProduct.images[0].image_url
+                alt=relatedProduct.name
+              )
 
-                img(
-                  src="/images/no-image.png"
-                  alt="No image"
-                )
+            else
 
-              h3
+              img(
+                src="/images/no-image.png"
+                alt="No image"
+              )
 
-                a(
-                  href=`/products/${relatedProduct.id}`
-                )
-                  = relatedProduct.name
 
-              p.price
-                | $
-                = relatedProduct.price
+            h3
 
-              a.btn(
+              a(
                 href=`/products/${relatedProduct.id}`
               )
-                | View
+                = relatedProduct.name
+
+
+            p.price
+              | $
+              = relatedProduct.price
+
+
+            a.btn(
+              href=`/products/${relatedProduct.id}`
+            )
+              | View

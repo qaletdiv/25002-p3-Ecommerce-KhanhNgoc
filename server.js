@@ -10,27 +10,47 @@ const path = require("path");
 
 const db = require("./models");
 
+// =======================================
+// ROUTES
+// =======================================
+
 const homeRoutes = require("./routes/homeRoute");
 const productRoutes = require("./routes/productRoutes");
 const authRoutes = require("./routes/authRoutes");
+const cartRoutes = require("./routes/cartRoutes");
+
+// =======================================
+// MIDDLEWARES
+// =======================================
 
 const errorHandleMiddleware = require("./middlewares/errorHandle");
+const cartCountMiddleware = require("./middlewares/cartCount");
+
+// =======================================
+// APP
+// =======================================
 
 const app = express();
 
 const PORT = process.env.PORT || 4003;
 
+// =======================================
 // PUG
+// =======================================
 
 app.set("view engine", "pug");
 
 app.set("views", path.join(__dirname, "views"));
 
+// =======================================
 // SECURITY
+// =======================================
 
 app.use(helmet());
 
-// BODY
+// =======================================
+// BODY PARSER
+// =======================================
 
 app.use(express.json());
 
@@ -40,11 +60,15 @@ app.use(
   })
 );
 
-// STATIC
+// =======================================
+// STATIC FILES
+// =======================================
 
 app.use(express.static(path.join(__dirname, "public")));
 
+// =======================================
 // SESSION
+// =======================================
 
 app.use(
   session({
@@ -56,7 +80,9 @@ app.use(
   })
 );
 
+// =======================================
 // USER TO PUG
+// =======================================
 
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
@@ -64,7 +90,15 @@ app.use((req, res, next) => {
   next();
 });
 
+// =======================================
+// CART COUNT TO PUG
+// =======================================
+
+app.use(cartCountMiddleware);
+
+// =======================================
 // RATE LIMIT
+// =======================================
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -74,7 +108,9 @@ const limiter = rateLimit({
 
 app.use(limiter);
 
+// =======================================
 // ROUTES
+// =======================================
 
 app.use("/", homeRoutes);
 
@@ -82,21 +118,28 @@ app.use("/products", productRoutes);
 
 app.use("/", authRoutes);
 
+app.use("/cart", cartRoutes);
+
+// =======================================
 // 404
+// =======================================
 
 app.use((req, res) => {
   res.status(404).render("404");
 });
 
-// ERROR
+// =======================================
+// ERROR HANDLER
+// =======================================
 
 app.use(errorHandleMiddleware);
 
+// =======================================
 // DATABASE
+// =======================================
 
 db.sequelize
   .authenticate()
-
   .then(() => {
     console.log("Database connected.");
 
@@ -104,7 +147,6 @@ db.sequelize
       console.log(`Server running http://localhost:${PORT}`);
     });
   })
-
   .catch((err) => {
     console.log("Database connection failed:", err);
   });

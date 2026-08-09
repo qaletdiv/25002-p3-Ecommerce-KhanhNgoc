@@ -1,0 +1,156 @@
+
+extends ../layouts/main
+
+block styles
+  link(
+    rel="stylesheet"
+    href="/css/cart.css"
+  )
+
+block content
+
+  .cart-container
+
+    h1 Shopping Cart
+
+    if !items || items.length === 0
+
+      .empty-cart
+
+        h2 Your cart is empty.
+
+        p You have not added any products yet.
+
+        a.btn(
+          href="/products"
+        ) Continue Shopping
+
+
+
+
+    else
+
+      .cart-list
+
+        each item in items
+
+          .cart-item
+
+            
+
+            .cart-image
+
+              if item.product.images && item.product.images.length > 0
+
+                img(
+                  src=item.product.images[0].image_url
+                  alt=item.product.name
+                )
+
+              else
+
+                img(
+                  src="/images/no-image.png"
+                  alt="No image"
+                )
+
+
+            
+
+            .cart-info
+
+              h2
+
+                a(
+                  href=`/products/${item.product.id}`
+                )
+                  = item.product.name
+
+
+              p.unit-price
+                | Price: $
+                = item.product.price
+
+
+              p.subtotal
+                | Subtotal: $
+                = item.subtotal
+
+
+            
+
+            .cart-quantity
+
+              form(
+                action="/cart/update"
+                method="POST"
+              )
+
+                input(
+                  type="hidden"
+                  name="cart_item_id"
+                  value=item.id
+                )
+
+                label(
+                  for=`quantity-${item.id}`
+                ) Quantity
+
+                input(
+                  id=`quantity-${item.id}`
+                  type="number"
+                  name="quantity"
+                  value=item.quantity
+                  min="1"
+                  required
+                )
+
+                button.btn(
+                  type="submit"
+                ) Update
+
+
+            
+
+            .cart-remove
+
+              form(
+                action="/cart/remove"
+                method="POST"
+              )
+
+                input(
+                  type="hidden"
+                  name="cart_item_id"
+                  value=item.id
+                )
+
+                button.btn-remove(
+                  type="submit"
+                ) Remove
+
+
+      // tom tat gio hang 
+
+      .cart-summary
+
+        h2 Cart Summary
+
+        p.total
+
+          span Total:
+
+          strong
+            | $
+            = total
+
+
+        .cart-actions
+
+          a.btn(
+            href="/products"
+          ) Continue Shopping
+
+          a.btn(
+            href="/checkout"
+          ) Proceed to Checkout
