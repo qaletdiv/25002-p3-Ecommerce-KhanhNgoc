@@ -24,9 +24,13 @@ db.Product = require("./Product")(sequelize, Sequelize);
 db.ProductImage = require("./ProductImage")(sequelize, Sequelize);
 
 db.ProductSpec = require("./ProductSpec")(sequelize, Sequelize);
+
 db.Cart = require("./Cart")(sequelize, Sequelize);
+
 db.CartItem = require("./CartItem")(sequelize, Sequelize);
+
 db.Order = require("./Order")(sequelize, Sequelize);
+
 db.OrderItem = require("./OrderItem")(sequelize, Sequelize);
 
 Object.keys(db).forEach((modelName) => {

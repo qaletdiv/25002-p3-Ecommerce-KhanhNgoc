@@ -37,11 +37,8 @@ module.exports = (sequelize, DataTypes) => {
     },
     {
       sequelize,
-
       modelName: "ProductSpec",
-
       tableName: "ProductSpecs",
-
       timestamps: false,
     }
   );

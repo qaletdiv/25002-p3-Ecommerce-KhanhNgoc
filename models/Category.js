@@ -7,7 +7,6 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       Category.hasMany(models.Product, {
         foreignKey: "category_id",
-
         as: "products",
       });
     }
@@ -17,9 +16,7 @@ module.exports = (sequelize, DataTypes) => {
     {
       name: {
         type: DataTypes.STRING(100),
-
         allowNull: false,
-
         unique: true,
       },
 
@@ -30,11 +27,8 @@ module.exports = (sequelize, DataTypes) => {
 
     {
       sequelize,
-
       modelName: "Category",
-
       tableName: "Categories",
-
       timestamps: false,
     }
   );

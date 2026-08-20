@@ -135,10 +135,6 @@
   font-weight: bold;
 }
 
-/* =========================
-  QUANTITY
-  ========================= */
-
 .quantity-control {
   margin-bottom: 20px;
 }
@@ -179,10 +175,6 @@
   text-align: center;
 }
 
-/* =========================
-  ADD TO CART
-  ========================= */
-
 .btn-add-cart {
   background-color: #ffb6c1;
   border: none;
@@ -199,10 +191,6 @@
   transform: scale(1.03);
 }
 
-/* =========================
-  DESCRIPTION
-  ========================= */
-
 .product-description {
   margin-top: 25px;
 }
@@ -216,10 +204,6 @@
   color: #555;
   line-height: 1.6;
 }
-
-/* =========================
-  SPECIFICATIONS
-  ========================= */
 
 .product-specifications {
   width: 100%;
@@ -253,10 +237,6 @@
 .specification-table td {
   color: #555;
 }
-
-/* =========================
-  RELATED PRODUCTS
-  ========================= */
 
 .related-products {
   width: 100%;
@@ -328,10 +308,6 @@
 .related-products .product-card .btn:hover {
   background-color: #ff8fa3;
 }
-
-/* =========================
-  RESPONSIVE
-  ========================= */
 
 @media screen and (max-width: 800px) {
   .product-detail {

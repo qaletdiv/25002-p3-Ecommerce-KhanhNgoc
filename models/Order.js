@@ -45,10 +45,18 @@ module.exports = (sequelize, DataTypes) => {
       },
 
       status: {
-        type: DataTypes.STRING(50),
+        type: DataTypes.ENUM(
+          "Pending",
+          "Confirmed",
+          "Shipped",
+          "Completed",
+          "Cancelled"
+        ),
+        allowNull: false,
         defaultValue: "Pending",
       },
     },
+
     {
       sequelize,
       modelName: "Order",

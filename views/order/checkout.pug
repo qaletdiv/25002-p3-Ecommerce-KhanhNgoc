@@ -1,0 +1,82 @@
+extends ../layouts/main
+
+block styles
+  link(rel="stylesheet", href="/css/checkout.css")
+
+block content
+  .checkout-container
+
+    h1 Checkout
+
+    .checkout-layout
+
+      .checkout-form-section
+        h2 Shipping Information
+
+        form.checkout-form(action="/checkout", method="POST")
+
+          .form-group
+            label(for="full_name") Full Name
+
+            input#full_name(
+              type="text"
+              name="full_name"
+              value=user.full_name || ''
+              required
+            )
+
+          .form-group
+            label(for="phone") Phone
+
+            input#phone(
+              type="text"
+              name="phone"
+              value=user.phone || ''
+              required
+            )
+
+          .form-group
+            label(for="address") Address
+
+            textarea#address(
+              name="address"
+              required
+            )= user.address || ''
+
+          button.btn(type="submit")
+            | Confirm Order
+
+      .order-summary
+
+        h2 Order Summary
+
+        if items && items.length
+
+          each item in items
+            .checkout-item
+
+              .checkout-item-info
+
+                if item.product.images && item.product.images.length
+                  img(
+                    src=item.product.images[0].image_url
+                    alt=item.product.name
+                  )
+
+                .product-info
+                  h3= item.product.name
+
+                  p
+                    | Quantity: #{item.quantity}
+
+                  p
+                    | Price: $#{Number(item.product.price).toFixed(2)}
+
+              .checkout-item-subtotal
+                | $#{Number(item.subtotal).toFixed(2)}
+
+        .checkout-total
+          strong Total
+
+          strong
+            | $#{Number(total).toFixed(2)}

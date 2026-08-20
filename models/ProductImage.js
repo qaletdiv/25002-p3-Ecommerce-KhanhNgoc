@@ -7,7 +7,6 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       ProductImage.belongsTo(models.Product, {
         foreignKey: "product_id",
-
         as: "product",
       });
     }
@@ -17,30 +16,24 @@ module.exports = (sequelize, DataTypes) => {
     {
       product_id: {
         type: DataTypes.INTEGER,
-
         allowNull: false,
       },
 
       image_url: {
         type: DataTypes.TEXT,
-
         allowNull: false,
       },
 
       is_main: {
         type: DataTypes.BOOLEAN,
-
-        defaultValue: false,
+        defaultValue: true,
       },
     },
 
     {
       sequelize,
-
       modelName: "ProductImage",
-
       tableName: "ProductImages",
-
       timestamps: false,
     }
   );

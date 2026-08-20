@@ -7,7 +7,6 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       Product.belongsTo(models.Category, {
         foreignKey: "category_id",
-
         as: "category",
       });
 
@@ -15,15 +14,14 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "product_id",
         as: "cartItems",
       });
+
       Product.hasMany(models.ProductImage, {
         foreignKey: "product_id",
-
         as: "images",
       });
 
       Product.hasMany(models.ProductSpec, {
         foreignKey: "product_id",
-
         as: "specs",
       });
     }
@@ -33,13 +31,11 @@ module.exports = (sequelize, DataTypes) => {
     {
       name: {
         type: DataTypes.STRING(255),
-
         allowNull: false,
       },
 
       price: {
         type: DataTypes.DECIMAL(10, 2),
-
         allowNull: false,
       },
 
@@ -49,34 +45,26 @@ module.exports = (sequelize, DataTypes) => {
 
       stock: {
         type: DataTypes.INTEGER,
-
         defaultValue: 0,
       },
 
       featured: {
         type: DataTypes.BOOLEAN,
-
         defaultValue: false,
       },
 
       status: {
         type: DataTypes.ENUM("active", "inactive"),
-
         defaultValue: "active",
       },
     },
 
     {
       sequelize,
-
       modelName: "Product",
-
       tableName: "Products",
-
       timestamps: true,
-
       createdAt: "created_at",
-
       updatedAt: "updated_at",
     }
   );

@@ -2,7 +2,6 @@
 
 const { body } = require("express-validator");
 
-// Them san pham vao gio hang
 const addToCartValidator = () => {
   return [
     body("product_id")
@@ -19,7 +18,6 @@ const addToCartValidator = () => {
   ];
 };
 
-// Cap nhat gio hang
 const updateCartValidator = () => {
   return [
     body("cart_item_id")
@@ -36,7 +34,6 @@ const updateCartValidator = () => {
   ];
 };
 
-// Xoa san pham khoi gio hang
 const removeCartValidator = () => {
   return [
     body("cart_item_id")

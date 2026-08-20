@@ -1,0 +1,60 @@
+extends ../layouts/main
+
+block styles
+  link(rel="stylesheet", href="/css/confirm.css")
+
+block content
+  .confirm-container
+
+    .confirm-card
+
+      h1 Order Confirmed!
+
+      p.confirm-message
+        | Your order has been placed successfully.
+
+      .order-summary
+
+        h3 Order Information
+
+        p
+          strong Order ID:
+          |  ##{order.id}
+
+        p
+          strong Name:
+          |  #{order.full_name}
+
+        p
+          strong Phone:
+          |  #{order.phone}
+
+        p
+          strong Address:
+          |  #{order.address}
+
+        if items && items.length
+          h3 Products
+
+          each item in items
+            .order-item
+
+              span.order-item-name
+                | #{item.product.name} x #{item.quantity}
+
+              span.order-item-price
+                | $#{Number(item.subtotal).toFixed(2)}
+
+        .order-total
+          span Total
+
+          span
+            | $#{Number(total).toFixed(2)}
+
+      .confirm-actions
+
+        a.btn(href="/products")
+          | Continue Shopping
+
+        a.btn(href="/account")
+          | View Order History

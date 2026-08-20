@@ -1,0 +1,59 @@
+extends ../layouts/main
+
+block styles
+  link(rel="stylesheet", href="/css/account.css")
+
+block content
+  .account-container
+
+    h1 My Account
+
+    .personal-info
+      h2 Personal Information
+
+      p
+        strong Full Name:
+        |  #{user.full_name}
+
+      p
+        strong Email:
+        |  #{user.email}
+
+      if user.phone
+        p
+          strong Phone:
+          |  #{user.phone}
+
+    .order-history
+      h2 Order History
+
+      if orders && orders.length
+        table
+          thead
+            tr
+              th Order ID
+              th Date
+              th Total
+              th Status
+
+          tbody
+            each order in orders
+              tr
+                td
+                  | ##{order.id}
+
+                td
+                  | #{new Date(order.created_at).toLocaleDateString()}
+
+                td
+                  | $#{Number(order.total_price).toFixed(2)}
+
+                td.order-status
+                  | #{order.status}
+
+      else
+        p You have no orders yet.
+
+    .account-actions
+      a.btn(href="/products")
+        | Continue Shopping
