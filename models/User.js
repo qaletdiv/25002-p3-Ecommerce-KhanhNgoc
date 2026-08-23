@@ -5,11 +5,12 @@ const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
     static associate(models) {
+      // Mot khach hang co mot gio hang
       User.hasOne(models.Cart, {
         foreignKey: "user_id",
         as: "cart",
       });
-
+      // Mot khach hang co the dat nhieu don hang
       User.hasMany(models.Order, {
         foreignKey: "user_id",
         as: "orders",
@@ -70,6 +71,8 @@ module.exports = (sequelize, DataTypes) => {
       },
     }
   );
+  // Binh thuong request khong lay password (exclude)
+  // Khi login, can hien thi hash password, (login password+ salt (db) compare with hashpasswords)
 
   return User;
 };

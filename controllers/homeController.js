@@ -31,7 +31,7 @@ exports.getFeaturedProducts = async (req, res, next) => {
             required: false,
           },
         ],
-
+        // Sap xep san pham theo thu tu tang dan, voi gioi han la 6
         order: [["id", "ASC"]],
         limit: 6,
       });

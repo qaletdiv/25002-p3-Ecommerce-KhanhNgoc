@@ -1,7 +1,6 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
-  const addToCartForm = document.querySelector("#cart-form");
   const cartCount = document.querySelector("#cart-count");
 
   const quantityInput = document.querySelector("#quantity");
@@ -30,51 +29,52 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  if (!addToCartForm) {
+  const addToCartForms = document.querySelectorAll(".add-to-cart-form");
+
+  if (!addToCartForms.length) {
     return;
   }
 
-  addToCartForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  addToCartForms.forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
 
-    const formData = new FormData(addToCartForm);
+      const formData = new FormData(form);
 
-    const productId = formData.get("product_id");
-    const quantity = Number(formData.get("quantity"));
+      const productId = formData.get("product_id");
+      const quantity = Number(formData.get("quantity")) || 1;
 
-    try {
-      const response = await fetch("/cart/add", {
-        method: "POST",
+      try {
+        const response = await fetch("/cart/add", {
+          method: "POST",
 
-        headers: {
-          "Content-Type": "application/json",
-        },
+          headers: {
+            "Content-Type": "application/json",
+          },
 
-        body: JSON.stringify({
-          product_id: productId,
-          quantity: quantity,
-        }),
-      });
+          body: JSON.stringify({
+            product_id: productId,
+            quantity: quantity,
+          }),
+        });
 
-      const data = await response.json();
+        const data = await response.json();
 
-      // Xu ly loi
-      if (!response.ok || !data.success) {
-        alert(data.message || "Cannot add product to cart.");
-        return;
+        if (!response.ok || !data.success) {
+          alert(data.message || "Cannot add product to cart.");
+          return;
+        }
+
+        if (cartCount) {
+          cartCount.textContent = data.cartCount;
+        }
+
+        alert("Product added to cart.");
+      } catch (error) {
+        console.error("Add to cart error:", error);
+
+        alert("Something went wrong. Please try again.");
       }
-
-      // Cap nhat so luong tren navbar
-      if (cartCount) {
-        cartCount.textContent = data.cartCount;
-      }
-
-      // Thong bao thanh cong
-      alert("Product added to cart.");
-    } catch (error) {
-      console.error("Add to cart error:", error);
-
-      alert("Something went wrong. Please try again.");
-    }
+    });
   });
 });

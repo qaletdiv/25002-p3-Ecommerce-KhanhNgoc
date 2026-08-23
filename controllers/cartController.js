@@ -7,7 +7,7 @@ exports.getCart = async (req, res, next) => {
     if (!req.session.user) {
       return res.redirect("/login?redirect=/cart");
     }
-
+    // Sau khi kiem tra user id, thi tim cart
     const cart = await Cart.findOne({
       where: {
         user_id: req.session.user.id,
@@ -17,7 +17,7 @@ exports.getCart = async (req, res, next) => {
         {
           model: CartItem,
           as: "items",
-
+          // Code long nhau vi lay cart, cartitem, product, roi image
           include: [
             {
               model: Product,
@@ -86,6 +86,7 @@ exports.addToCart = async (req, res, next) => {
 
     const { product_id, quantity = 1 } = req.body;
 
+    // Kiem tra so luong
     const newQuantity = Number(quantity);
 
     if (!Number.isInteger(newQuantity) || newQuantity < 1) {
@@ -95,6 +96,7 @@ exports.addToCart = async (req, res, next) => {
       });
     }
 
+    // Kiem tra san pham
     const product = await Product.findOne({
       where: {
         id: product_id,
@@ -122,7 +124,7 @@ exports.addToCart = async (req, res, next) => {
         message: "Not enough stock.",
       });
     }
-
+    // Kiem tra CART cua USER( da biet)
     let cart = await Cart.findOne({
       where: {
         user_id: req.session.user.id,
@@ -156,6 +158,7 @@ exports.addToCart = async (req, res, next) => {
 
       await existingItem.save();
     } else {
+      // Kiem tra Product da co trong Cart chua
       await CartItem.create({
         cart_id: cart.id,
         product_id: product.id,

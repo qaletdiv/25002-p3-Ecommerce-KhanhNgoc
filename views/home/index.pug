@@ -1,5 +1,8 @@
 extends ../layouts/main
 
+block styles
+  link(rel="stylesheet" href="/css/home.css")
+
 block content
 
   section.hero
@@ -53,7 +56,30 @@ block content
             | $
             = product.price
 
-          a.btn(
-            href=`/products/${product.id}`
-          )
-            | View
+          .product-actions
+
+            a.btn(
+              href=`/products/${product.id}`
+            )
+              | View
+
+            form.add-to-cart-form(
+              action="/cart/add"
+              method="POST"
+            )
+              input(
+                type="hidden"
+                name="product_id"
+                value=product.id
+              )
+
+              input(
+                type="hidden"
+                name="quantity"
+                value="1"
+              )
+
+              button.btn.btn-add(
+                type="submit"
+              )
+                | Add to Cart

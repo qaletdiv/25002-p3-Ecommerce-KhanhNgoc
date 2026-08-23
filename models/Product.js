@@ -9,7 +9,9 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "category_id",
         as: "category",
       });
+      // as la the hien muon show cai gi( tiep tuc) products--> Table category
 
+      // Mot san pham co the xuat hien nhieu trong carts( users)
       Product.hasMany(models.CartItem, {
         foreignKey: "product_id",
         as: "cartItems",

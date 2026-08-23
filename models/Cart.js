@@ -22,7 +22,7 @@ module.exports = (sequelize, DataTypes) => {
       user_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        unique: true,
+        unique: true, // Mot user tuong ung voi mot cart
       },
     },
     {

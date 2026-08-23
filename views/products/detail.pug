@@ -3,28 +3,33 @@ extends ../layouts/main
 block styles
   link(
     rel="stylesheet"
-    href="/css/shop.css"
+    href="/css/product-detail.css"
   )
 
-block scripts
-  script(src="/js/cart.js")
-
 block content
+
   .product-detail
+
     .product-images
+
       if product.images && product.images.length > 0
+
         each image in product.images
           img(
             src=image.image_url
             alt=product.name
           )
+
       else
+
         img(
           src="/images/no-image.png"
           alt="No image"
         )
 
+
     .product-info
+
       h1
         = product.name
 
@@ -38,14 +43,16 @@ block content
         = product.price
 
       if product.stock > 0
+
         p.stock
           | In Stock:
           = product.stock
 
-        form#cart-form.cart-form(
+        form.add-to-cart-form.cart-form(
           action="/cart/add"
           method="POST"
         )
+
           input(
             type="hidden"
             name="product_id"
@@ -53,10 +60,12 @@ block content
           )
 
           .quantity-control
+
             label(for="quantity")
               | Quantity
 
             .quantity-buttons
+
               button#quantity-minus(
                 type="button"
               )
@@ -82,45 +91,67 @@ block content
             | Add to Cart
 
       else
+
         p.stock.out-of-stock
           | Out of Stock
 
+
       if product.description
+
         .product-description
+
           h2 Description
 
           p
             = product.description
 
+
     .product-specifications
+
       h2 Product Specifications
 
       if product.specs && product.specs.length > 0
+
         table.specification-table
+
           tbody
+
             each spec in product.specs
+
               tr
+
                 th
                   = spec.spec_name
 
                 td
                   = spec.spec_value
+
       else
+
         p No specifications available.
 
+
   if relatedProducts && relatedProducts.length > 0
+
     .related-products
+
       h2 Related Products
 
       .product-grid
+
         each relatedProduct in relatedProducts
+
           .product-card
+
             if relatedProduct.images && relatedProduct.images.length > 0
+
               img(
                 src=relatedProduct.images[0].image_url
                 alt=relatedProduct.name
               )
+
             else
+
               img(
                 src="/images/no-image.png"
                 alt="No image"
