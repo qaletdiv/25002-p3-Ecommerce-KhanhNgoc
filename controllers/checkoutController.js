@@ -49,7 +49,7 @@ exports.getCheckout = async (req, res, next) => {
       ],
     });
 
-    if (!cart || cart.items.length === 0) {
+    if (!cart || !cart.items || cart.items.length === 0) {
       return res.redirect("/cart");
     }
 
@@ -73,6 +73,7 @@ exports.getCheckout = async (req, res, next) => {
       items,
       total,
       user: req.session.user,
+      errors: [],
     });
   } catch (error) {
     next(error);
@@ -80,114 +81,200 @@ exports.getCheckout = async (req, res, next) => {
 };
 
 exports.createOrder = async (req, res, next) => {
-  const transaction = await sequelize.transaction();
-
   try {
     if (!req.session.user) {
-      await transaction.rollback();
-
       return res.redirect("/login?redirect=/checkout");
     }
 
     const { full_name, phone, address } = req.body;
 
-    const cart = await Cart.findOne({
-      where: {
-        user_id: req.session.user.id,
-      },
+    if (req.validationErrors && req.validationErrors.length > 0) {
+      console.log("Checkout validation errors:", req.validationErrors);
 
-      include: [
-        {
-          model: CartItem,
-          as: "items",
-
-          include: [
-            {
-              model: Product,
-              as: "product",
-            },
-          ],
+      const cart = await Cart.findOne({
+        where: {
+          user_id: req.session.user.id,
         },
-      ],
 
-      transaction,
-    });
+        include: [
+          {
+            model: CartItem,
+            as: "items",
 
-    if (!cart || cart.items.length === 0) {
-      await transaction.rollback();
+            include: [
+              {
+                model: Product,
+                as: "product",
 
-      return res.redirect("/cart");
-    }
+                include: [
+                  {
+                    model: ProductImage,
+                    as: "images",
 
-    let total = 0;
+                    where: {
+                      is_main: true,
+                    },
 
-    for (const item of cart.items) {
-      const product = item.product;
+                    required: false,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      });
 
-      if (!product || product.status !== "active") {
-        await transaction.rollback();
-
-        return res
-          .status(400)
-          .send("One of the products is no longer available.");
+      if (!cart || !cart.items || cart.items.length === 0) {
+        return res.redirect("/cart");
       }
 
-      if (Number(item.quantity) > Number(product.stock)) {
-        await transaction.rollback();
+      const items = cart.items.map((item) => {
+        const price = Number(item.product.price);
+        const quantity = Number(item.quantity);
 
-        return res.status(400).send(`Not enough stock for ${product.name}.`);
-      }
+        return {
+          ...item.toJSON(),
+          subtotal: price * quantity,
+        };
+      });
 
-      total += Number(product.price) * Number(item.quantity);
+      const total = items.reduce((sum, item) => {
+        return sum + item.subtotal;
+      }, 0);
+
+      return res.status(400).render("order/checkout", {
+        title: "Checkout",
+
+        cart,
+
+        items,
+
+        total,
+
+        user: {
+          ...req.session.user,
+          full_name: full_name || "",
+          phone: phone || "",
+          address: address || "",
+        },
+
+        errors: req.validationErrors,
+      });
     }
 
-    const order = await Order.create(
-      {
-        user_id: req.session.user.id,
-        full_name,
-        phone,
-        address,
-        total_price: total,
-        status: "Pending",
-      },
-      {
+    const transaction = await sequelize.transaction();
+
+    try {
+      const cart = await Cart.findOne({
+        where: {
+          user_id: req.session.user.id,
+        },
+
+        include: [
+          {
+            model: CartItem,
+            as: "items",
+
+            include: [
+              {
+                model: Product,
+                as: "product",
+              },
+            ],
+          },
+        ],
+
         transaction,
-      }
-    );
+      });
 
-    for (const item of cart.items) {
-      await OrderItem.create(
+      if (!cart || !cart.items || cart.items.length === 0) {
+        await transaction.rollback();
+
+        return res.redirect("/cart");
+      }
+
+      let total = 0;
+
+      for (const item of cart.items) {
+        const product = item.product;
+
+        if (!product) {
+          await transaction.rollback();
+
+          return res
+            .status(400)
+            .send("One of the products is no longer available.");
+        }
+
+        if (product.status !== "active") {
+          await transaction.rollback();
+
+          return res
+            .status(400)
+            .send("One of the products is no longer available.");
+        }
+
+        if (Number(item.quantity) > Number(product.stock)) {
+          await transaction.rollback();
+
+          return res.status(400).send(`Not enough stock for ${product.name}.`);
+        }
+
+        total += Number(product.price) * Number(item.quantity);
+      }
+
+      const order = await Order.create(
         {
-          order_id: order.id,
-          product_id: item.product_id,
-          quantity: item.quantity,
-          price: item.product.price,
+          user_id: req.session.user.id,
+          full_name,
+          phone,
+          address,
+          total_price: total,
+          status: "Pending",
         },
         {
           transaction,
         }
       );
 
-      await item.product.decrement("stock", {
-        by: item.quantity,
+      for (const item of cart.items) {
+        await OrderItem.create(
+          {
+            order_id: order.id,
+            product_id: item.product_id,
+            quantity: item.quantity,
+            price: item.product.price,
+          },
+          {
+            transaction,
+          }
+        );
+
+        await item.product.decrement("stock", {
+          by: item.quantity,
+          transaction,
+        });
+      }
+
+      await CartItem.destroy({
+        where: {
+          cart_id: cart.id,
+        },
+
         transaction,
       });
+
+      await transaction.commit();
+
+      return res.redirect(`/confirm/${order.id}`);
+    } catch (error) {
+      if (!transaction.finished) {
+        await transaction.rollback();
+      }
+
+      throw error;
     }
-
-    await CartItem.destroy({
-      where: {
-        cart_id: cart.id,
-      },
-
-      transaction,
-    });
-
-    await transaction.commit();
-
-    return res.redirect(`/confirm/${order.id}`);
   } catch (error) {
-    await transaction.rollback();
-
     next(error);
   }
 };

@@ -1,7 +1,23 @@
 "use strict";
 
+const resetCartQuantities = () => {
+  const quantityInputs = document.querySelectorAll(
+    '.cart-item input[name="quantity"]'
+  );
+
+  quantityInputs.forEach((input) => {
+    const savedQuantity = input.dataset.quantity;
+
+    if (savedQuantity !== undefined) {
+      input.value = savedQuantity;
+    }
+  });
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   const cartCount = document.querySelector("#cart-count");
+
+  resetCartQuantities();
 
   const quantityInput = document.querySelector("#quantity");
   const minusButton = document.querySelector("#quantity-minus");
@@ -31,10 +47,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const addToCartForms = document.querySelectorAll(".add-to-cart-form");
 
-  if (!addToCartForms.length) {
-    return;
-  }
-
   addToCartForms.forEach((form) => {
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -47,11 +59,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const response = await fetch("/cart/add", {
           method: "POST",
-
           headers: {
             "Content-Type": "application/json",
           },
-
           body: JSON.stringify({
             product_id: productId,
             quantity: quantity,
@@ -72,9 +82,12 @@ document.addEventListener("DOMContentLoaded", () => {
         alert("Product added to cart.");
       } catch (error) {
         console.error("Add to cart error:", error);
-
         alert("Something went wrong. Please try again.");
       }
     });
   });
+});
+
+window.addEventListener("pageshow", () => {
+  resetCartQuantities();
 });

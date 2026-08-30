@@ -84,11 +84,10 @@ app.use("/confirm", orderRoutes);
 
 app.use("/account", accountRoutes);
 
+app.use(errorHandleMiddleware);
 app.use((req, res) => {
   res.status(404).render("404");
 });
-
-app.use(errorHandleMiddleware);
 
 // kiem tra ket noi database
 db.sequelize

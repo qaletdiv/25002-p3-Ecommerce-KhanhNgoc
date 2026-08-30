@@ -11,9 +11,18 @@ block content
     .checkout-layout
 
       .checkout-form-section
+
         h2 Shipping Information
 
-        form.checkout-form(action="/checkout", method="POST")
+        if errors && errors.length
+          .checkout-message
+            each err in errors
+              p= err.msg
+
+        form.checkout-form(
+          action="/checkout"
+          method="POST"
+        )
 
           .form-group
             label(for="full_name") Full Name
@@ -21,7 +30,7 @@ block content
             input#full_name(
               type="text"
               name="full_name"
-              value=user.full_name || ''
+              value=user.full_name || ""
               required
             )
 
@@ -31,7 +40,7 @@ block content
             input#phone(
               type="text"
               name="phone"
-              value=user.phone || ''
+              value=user.phone || ""
               required
             )
 
@@ -41,9 +50,11 @@ block content
             textarea#address(
               name="address"
               required
-            )= user.address || ''
+            )= user.address || ""
 
-          button.btn(type="submit")
+          button.btn(
+            type="submit"
+          )
             | Confirm Order
 
       .order-summary
@@ -53,17 +64,27 @@ block content
         if items && items.length
 
           each item in items
+
             .checkout-item
 
               .checkout-item-info
 
                 if item.product.images && item.product.images.length
+
                   img(
                     src=item.product.images[0].image_url
                     alt=item.product.name
                   )
 
+                else
+
+                  img(
+                    src="/images/no-image.png"
+                    alt="No image"
+                  )
+
                 .product-info
+
                   h3= item.product.name
 
                   p
@@ -75,7 +96,12 @@ block content
               .checkout-item-subtotal
                 | $#{Number(item.subtotal).toFixed(2)}
 
+        else
+
+          p No items in your cart.
+
         .checkout-total
+
           strong Total
 
           strong
