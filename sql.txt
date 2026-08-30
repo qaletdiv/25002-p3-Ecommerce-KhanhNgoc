@@ -1,0 +1,355 @@
+DROP DATABASE IF EXISTS ecommerce_db;
+
+CREATE DATABASE ecommerce_db;
+
+USE ecommerce_db;
+
+CREATE TABLE Users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    password VARCHAR(255) NOT NULL,
+    role ENUM('customer','admin') DEFAULT 'customer',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE Categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    category_id INT,
+    name VARCHAR(150) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    description TEXT,
+    stock INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(category_id)
+        REFERENCES Categories(id)
+);
+
+CREATE TABLE ProductSpecs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT,
+    spec_name VARCHAR(100),
+    spec_value VARCHAR(255),
+    FOREIGN KEY(product_id)
+        REFERENCES Products(id)
+);
+
+CREATE TABLE ProductImages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    image_url TEXT NOT NULL,
+    FOREIGN KEY(product_id)
+        REFERENCES Products(id)
+);
+
+CREATE TABLE Carts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNIQUE,
+    FOREIGN KEY(user_id)
+        REFERENCES Users(id)
+);
+
+CREATE TABLE CartItems (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cart_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    FOREIGN KEY(cart_id)
+        REFERENCES Carts(id),
+    FOREIGN KEY(product_id)
+        REFERENCES Products(id)
+);
+
+CREATE TABLE Orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    full_name VARCHAR(100),
+    phone VARCHAR(20),
+    address TEXT,
+    total_price DECIMAL(10,2),
+    status ENUM('Pending', 'Confirmed', 'Cancelled')
+        DEFAULT 'Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id)
+        REFERENCES Users(id)
+);
+
+CREATE TABLE OrderItems (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY(order_id)
+        REFERENCES Orders(id),
+    FOREIGN KEY(product_id)
+        REFERENCES Products(id)
+);
+
+INSERT INTO Categories(name)
+VALUES
+    ('Tops'),
+    ('Bottoms'),
+    ('Dresses & Skirts'),
+    ('Accessories'),
+    ('Shoes');
+
+INSERT INTO Users
+(full_name, email, password, role)
+VALUES
+    (
+        'Admin',
+        'admin@example.com',
+        'admin123',
+        'admin'
+    );
+
+INSERT INTO Products
+(category_id, name, price, description, stock)
+VALUES
+    (1, 'Pastel Pink Cropped Tee', 29.99,
+        'A soft pastel pink cropped tee designed for effortless everyday style.', 100),
+
+    (1, 'Mint Green Blouse', 45.50,
+        'Elegant and refreshing mint green blouse.', 100),
+
+    (1, 'Lavender Knit Sweater', 59.00,
+        'Cozy lavender knit sweater.', 100),
+
+    (2, 'Light Blue Denim Shorts', 39.99,
+        'Classic light blue denim shorts.', 100),
+
+    (2, 'Soft Pink Pleated Skirt', 49.99,
+        'Feminine pleated skirt.', 100),
+
+    (2, 'White Linen Wide-Leg Pants', 55.00,
+        'Breezy white linen pants.', 100),
+
+    (3, 'Floral Pastel Sundress', 69.99,
+        'Dreamy pastel floral sundress.', 100),
+
+    (3, 'Peach Maxi Dress', 79.00,
+        'Elegant peach maxi dress.', 100),
+
+    (3, 'Baby Blue A-Line Skirt', 44.50,
+        'Soft baby blue skirt.', 100),
+
+    (4, 'Pastel Pink Mini Crossbody Bag', 34.99,
+        'Cute pastel pink bag.', 100),
+
+    (4, 'Mint Green Bucket Hat', 24.99,
+        'Trendy mint green hat.', 100),
+
+    (4, 'Lavender Statement Earrings', 19.50,
+        'Bold lavender earrings.', 100),
+
+    (5, 'White & Pink Pastel Sneakers', 65.00,
+        'Comfortable pastel sneakers.', 100),
+
+    (5, 'Soft Grey Slip-On Flats', 49.99,
+        'Minimalist grey flats.', 100),
+
+    (5, 'Mint Green High-Top Trainers', 75.00,
+        'Sporty mint green trainers.', 100),
+
+    (4, 'Pastel Floral Hair Scarf', 14.99,
+        'Lightweight floral scarf.', 100),
+
+    (1, 'Peach Oversized Hoodie', 60.00,
+        'Oversized peach hoodie.', 100),
+
+    (3, 'Lilac Satin Slip Dress', 72.50,
+        'Satin lilac slip dress.', 100);
+
+USE ecommerce_db;
+
+INSERT INTO ProductImages
+(product_id, image_url)
+VALUES
+    (1,
+        'https://www.petite-the-brand.com/cdn/shop/products/IMG_0677_640x.jpg?v=1663856439'),
+
+    (2,
+        'https://dqp736wsu6w3m.cloudfront.net/s3bucket/w1000/looks/2722/mint-green-shirt-with-cream-trousers.jpg'),
+
+    (3,
+        'https://www.caraandthesky.com/cdn/shop/products/gemma-basket-stitch-balloon-sleeve-cardigan-lilaccara-the-sky-269200.jpg?v=1713733460'),
+
+    (4,
+        'https://us.publicdesire.com/cdn/shop/products/08.06annabel02931_f02fc921-8832-4f3a-b7e5-f992e2f634f5.jpg?v=1686925394'),
+
+    (5,
+        'https://th.bing.com/th/id/R.509bb9a2a85fa62d661b9eb2cf5eb1bf?rik=2kio1ZSqNlxlBA&riu=http%3a%2f%2fmisclaire.com%2fcdn%2fshop%2fproducts%2fposeysoftpink_1.jpg%3fv%3d1637730881&ehk=NudJeVwWEGItcRYY6hzmVQMcU67xwXUGNJztLdE0yvs%3d&risl=&pid=ImgRaw&r=0'),
+
+    (6,
+        'https://onia.com/cdn/shop/files/ONIA-SP25-W-ECOMM15958_8b26219c-323d-4b5d-8ae2-e313bb9b736d.jpg?v=1754003590'),
+
+    (7,
+        'https://www.teutamatoshi.com/cdn/shop/files/SS24025_Multicolor_25.jpg?v=1752758940'),
+
+    (8,
+        'https://cdn-1.azazie.com/upimg/h65/50/1a/45cfe85b5382819a63866c093d8e501a.jpg'),
+
+    (9,
+        'https://i.etsystatic.com/5609612/r/il/4a4a0b/1035582566/il_570xN.1035582566_tojs.jpg'),
+
+    (10,
+        'https://i5.walmartimages.com/seo/Small-Fashion-Purse-for-Little-Girls-Pastel-Toddler-Kids-Bag-Cute-Bow_5d9b3182-67f7-4af9-b8f0-1d2eb3199ec6.52681083113d2eb3b724ae69452b9bc0.jpeg'),
+
+    (11,
+        'https://i.etsystatic.com/17920937/r/il/94e1c4/7013119121/il_570xN.7013119121_6amp.jpg'),
+
+    (12,
+        'https://m.media-amazon.com/images/I/616OG3ayDWL.AC_UY1000.jpg'),
+
+    (13,
+        'https://i.ebayimg.com/images/g/0usAAOSw20lnCA5A/s-l1200.jpg'),
+
+    (14,
+        'https://i5.walmartimages.com/seo/TOWED22-Flat-Shoes-For-Women-Womens-Soft-Mesh-Lightweight-Slip-on-Flats-Shoes-Grey_df28c676-90d9-464f-9b9f-6556785def68.39e2da8cd6ce6f4507e3300927ec0821.jpeg'),
+
+    (15,
+        'https://m.media-amazon.com/images/I/51Z9v9IYg4L.AC_UY900.jpg'),
+
+    (16,
+        'https://img.kwcdn.com/product/fancy/59fd0061-0cd9-4d80-b6b4-f3180a17504d.jpg'),
+
+    (17,
+        'https://i.etsystatic.com/51707205/r/il/a294a5/6257319960/il_570xN.6257319960_n0lo.jpg'),
+
+    (18,
+        'https://dannijo.com/cdn/shop/products/5118_Dannijo112222_800.jpg?v=1669843889');
+
+INSERT INTO ProductSpecs
+(product_id, spec_name, spec_value)
+VALUES
+    (1, 'Material', 'Cotton'),
+    (1, 'Color', 'Pastel Pink'),
+    (1, 'Style', 'Casual'),
+
+    (2, 'Material', 'Organza'),
+    (2, 'Color', 'Mint Green'),
+    (2, 'Style', 'Elegant'),
+
+    (3, 'Material', 'Knit'),
+    (3, 'Color', 'Lavender'),
+    (3, 'Style', 'Winter Wear'),
+
+    (4, 'Material', 'Denim'),
+    (4, 'Color', 'Light Blue'),
+    (4, 'Style', 'Casual'),
+
+    (5, 'Material', 'Polyester'),
+    (5, 'Color', 'Soft Pink'),
+    (5, 'Style', 'Feminine'),
+
+    (6, 'Material', 'Linen'),
+    (6, 'Color', 'White'),
+    (6, 'Style', 'Relaxed'),
+
+    (7, 'Material', 'Cotton'),
+    (7, 'Color', 'Pastel Floral'),
+    (7, 'Style', 'Summer'),
+
+    (8, 'Material', 'Satin'),
+    (8, 'Color', 'Peach'),
+    (8, 'Style', 'Formal'),
+
+    (9, 'Material', 'Cotton'),
+    (9, 'Color', 'Baby Blue'),
+    (9, 'Style', 'A-Line'),
+
+    (10, 'Material', 'Leather'),
+    (10, 'Color', 'Pastel Pink'),
+    (10, 'Style', 'Crossbody'),
+
+    (11, 'Material', 'Cotton'),
+    (11, 'Color', 'Mint Green'),
+    (11, 'Style', 'Street'),
+
+    (12, 'Material', 'Metal'),
+    (12, 'Color', 'Lavender'),
+    (12, 'Style', 'Fashion'),
+
+    (13, 'Material', 'Synthetic'),
+    (13, 'Color', 'White Pink'),
+    (13, 'Style', 'Sport'),
+
+    (14, 'Material', 'Mesh'),
+    (14, 'Color', 'Grey'),
+    (14, 'Style', 'Daily'),
+
+    (15, 'Material', 'Canvas'),
+    (15, 'Color', 'Mint Green'),
+    (15, 'Style', 'High Top'),
+
+    (16, 'Material', 'Silk'),
+    (16, 'Color', 'Pastel'),
+    (16, 'Style', 'Accessory'),
+
+    (17, 'Material', 'Cotton'),
+    (17, 'Color', 'Peach'),
+    (17, 'Style', 'Oversized'),
+
+    (18, 'Material', 'Satin'),
+    (18, 'Color', 'Lilac'),
+    (18, 'Style', 'Evening');
+
+INSERT INTO Carts(user_id)
+VALUES
+    (1);
+
+SHOW TABLES;
+
+SELECT * FROM Users;
+
+SELECT * FROM Categories;
+
+SELECT * FROM Products;
+
+SELECT * FROM ProductImages;
+
+SELECT * FROM ProductSpecs;
+
+SELECT * FROM Orders;
+
+USE ecommerce_db;
+
+ALTER TABLE Categories
+ADD COLUMN description TEXT;
+
+ALTER TABLE Products
+ADD COLUMN featured BOOLEAN DEFAULT false,
+ADD COLUMN status ENUM('active','inactive') DEFAULT 'active',
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ON UPDATE CURRENT_TIMESTAMP;
+
+ALTER TABLE ProductImages
+ADD COLUMN is_main BOOLEAN DEFAULT false;
+
+USE ecommerce_db;
+
+UPDATE Products
+SET featured = true
+WHERE id <= 8;
+
+SELECT id, name, featured, status
+FROM Products;
+
+UPDATE ProductImages
+SET is_main = true
+WHERE id > 0;
+
+SELECT image_url
+FROM ProductImages
+WHERE id = 1;
+
+SELECT * FROM ProductImages;
