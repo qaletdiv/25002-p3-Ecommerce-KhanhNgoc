@@ -99,6 +99,7 @@ db.sequelize
     console.log("khong the ket noi:", err);
   });
 
-app.listen(PORT, () => {
-  console.log(`Server Express dang chay tai <http://localhost:${PORT}> `);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server Express dang chay tai port ${PORT}`);
 });
+
